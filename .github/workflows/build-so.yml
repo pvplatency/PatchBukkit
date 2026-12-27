@@ -2,25 +2,25 @@ name: build patched libpatchbukkit
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ master, main ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # This checkout only provides the helper scripts in .github/.
       - uses: actions/checkout@v4
-        with:
-          ref: '0.2.2'
 
-      - name: Clone Pumpkin at the matching tag
-        run: git clone --depth 1 --branch "0.2.2+26.3-26.60" https://github.com/Pumpkin-MC/Pumpkin.git pumpkin
+      - name: Check out PatchBukkit at the 0.2.2 tag
+        run: git clone --depth 1 --branch '0.2.2' https://github.com/pvplatency/PatchBukkit.git pb
+
+      - name: Clone Pumpkin at the matching tag, inside that tree
+        run: git clone --depth 1 --branch '0.2.2+26.3-26.60' https://github.com/Pumpkin-MC/Pumpkin.git pb/pumpkin
 
       - name: Guard the payload downcasts against layout mismatches
-        run: python3 .github/apply_guard.py pumpkin
+        run: python3 .github/apply_guard.py pb/pumpkin
 
       - name: Point the Pumpkin dependencies at that tree
-        run: python3 .github/patch_cargo.py rust/Cargo.toml
+        run: python3 .github/patch_cargo.py pb/rust/Cargo.toml
 
       - uses: actions/setup-java@v4
         with:
@@ -28,7 +28,7 @@ jobs:
           java-version: '25'
 
       - name: Build the Java side of PatchBukkit
-        working-directory: java
+        working-directory: pb/java
         run: ./gradlew jar --no-daemon
 
       - name: Install protoc
@@ -37,7 +37,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Build the native library
-        working-directory: rust
+        working-directory: pb/rust
         env:
           RUST_MIN_STACK: '33554432'
         run: cargo build --release
@@ -46,6 +46,6 @@ jobs:
         with:
           name: libpatchbukkit-linux-x86_64
           path: |
-            rust/target/release/libpatchbukkit.so
-            java/patchbukkit/build/libs/patchbukkit.jar
+            pb/rust/target/release/libpatchbukkit.so
+            pb/java/patchbukkit/build/libs/patchbukkit.jar
           if-no-files-found: error
