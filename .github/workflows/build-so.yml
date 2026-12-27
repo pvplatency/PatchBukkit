@@ -1,0 +1,51 @@
+name: build patched libpatchbukkit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '0.2.2'
+
+      - name: Clone Pumpkin at the matching tag
+        run: git clone --depth 1 --branch "0.2.2+26.3-26.60" https://github.com/Pumpkin-MC/Pumpkin.git pumpkin
+
+      - name: Guard the payload downcasts against layout mismatches
+        run: python3 .github/apply_guard.py pumpkin
+
+      - name: Point the Pumpkin dependencies at that tree
+        run: python3 .github/patch_cargo.py rust/Cargo.toml
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Build the Java side of PatchBukkit
+        working-directory: java
+        run: ./gradlew jar --no-daemon
+
+      - name: Install protoc
+        run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the native library
+        working-directory: rust
+        env:
+          RUST_MIN_STACK: '33554432'
+        run: cargo build --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libpatchbukkit-linux-x86_64
+          path: |
+            rust/target/release/libpatchbukkit.so
+            java/patchbukkit/build/libs/patchbukkit.jar
+          if-no-files-found: error
