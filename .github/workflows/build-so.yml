@@ -10,8 +10,8 @@ jobs:
       # This checkout only provides the helper scripts in .github/.
       - uses: actions/checkout@v4
 
-      - name: Check out PatchBukkit at the 0.2.2 tag
-        run: git clone --depth 1 --branch '0.2.2' https://github.com/pvplatency/PatchBukkit.git pb
+      - name: Check out PatchBukkit 0.2.2 with the ping bridge skipped
+        run: git clone --depth 1 --branch 'pb-022-ping-skip' https://github.com/pvplatency/PatchBukkit.git pb
 
       - name: Clone Pumpkin at the matching tag, inside that tree
         run: git clone --depth 1 --branch '0.2.2+26.3-26.60' https://github.com/Pumpkin-MC/Pumpkin.git pb/pumpkin
