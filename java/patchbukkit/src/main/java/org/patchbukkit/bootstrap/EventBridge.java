@@ -289,6 +289,16 @@ public final class EventBridge {
 
     public static void onEventRegistered(String eventName, String pluginName, int priority) {
         if (eventName == null || pluginName == null) return;
+        // Pumpkin 0.2.2 aborts on the first status ping once a Java listener is bridged for it:
+        // PatchBukkit's ServerListPingEvent payload conversion reads a TextComponent through a
+        // name-based downcast and asks for a ~139 TB allocation. Skipping the bridge means the
+        // ping is answered from Pumpkin's own config and the process survives. Java plugins keep
+        // the event on their side; they just never receive it.
+        if ("org.bukkit.event.server.ServerListPingEvent".equals(eventName)
+            || "com.destroystokyo.paper.event.server.PaperServerListPingEvent".equals(eventName)) {
+            LOGGER.info("[PatchBukkit] Not bridging " + eventName + " (Pumpkin 0.2.2 ping payload abort)");
+            return;
+        }
         if (REGISTERED_EVENTS.add(eventName)) {
             var request = RegisterEventRequest.newBuilder()
                 .setEventType(eventName)
