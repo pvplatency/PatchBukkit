@@ -12,11 +12,11 @@ jobs:
       - name: Check out PatchBukkit master
         run: git clone --depth 1 --branch 'master' https://github.com/pvplatency/PatchBukkit.git pb
 
-      - name: Clone Pumpkin at the 0.3.1 release tag, inside that tree
-        run: git clone --depth 1 --branch '0.3.1+26.4.1-26.70' https://github.com/Pumpkin-MC/Pumpkin.git pb/pumpkin
+      - name: Clone Pumpkin at the 0.3.1 release tag where the build script expects it
+        run: git clone --depth 1 --branch '0.3.1+26.4.1-26.70' https://github.com/Pumpkin-MC/Pumpkin.git Pumpkin
 
       - name: Point the Pumpkin dependencies at that tag
-        run: python3 .github/patch_cargo.py pb/rust/Cargo.toml
+        run: python3 .github/patch_cargo.py pb/rust/Cargo.toml Pumpkin
 
       - uses: actions/setup-java@v4
         with:
