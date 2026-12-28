@@ -3,6 +3,7 @@
 import sys
 
 PATH = sys.argv[1]
+DIRNAME = sys.argv[2] if len(sys.argv) > 2 else "pumpkin"
 CRATES = ["pumpkin-core", "pumpkin-data", "pumpkin-protocol", "pumpkin-util",
           "pumpkin-config", "pumpkin-nbt", "pumpkin-api-macros", "pumpkin-wasm-host"]
 
@@ -15,7 +16,7 @@ block = ['\n[patch."https://github.com/Pumpkin-MC/Pumpkin.git"]']
 import os
 base = os.path.dirname(os.path.abspath(PATH))
 for c in CRATES:
-    if os.path.isdir(os.path.join(base, "..", "pumpkin", "crates", c)):
-        block.append(f'{c} = {{ path = "../pumpkin/crates/{c}" }}')
+    if os.path.isdir(os.path.join(base, "..", DIRNAME, "crates", c)):
+        block.append(f'{c} = {{ path = "../{DIRNAME}/crates/{c}" }}')
 open(PATH, "a").write("\n".join(block) + "\n")
 print("patch block added to", PATH)
